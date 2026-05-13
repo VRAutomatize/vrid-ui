@@ -52,10 +52,9 @@ function getSystemDarkSnapshot(): boolean {
 }
 
 export function ThemePreferenceProvider({ children }: { children: ReactNode }) {
-  const [preference, setPreferenceState] = useState<ThemePreference>(() => {
-    if (typeof window === "undefined") return DEFAULT_THEME_PREFERENCE;
-    return getStoredThemePreference() ?? DEFAULT_THEME_PREFERENCE;
-  });
+  /** Mesmo valor no servidor e no primeiro render do cliente evita erro de hidratação — sincronização com storage em layout effect */
+  const [preference, setPreferenceState] =
+    useState<ThemePreference>(DEFAULT_THEME_PREFERENCE);
 
   const systemIsDark = useSyncExternalStore(
     subscribeSystemDark,
@@ -67,6 +66,14 @@ export function ThemePreferenceProvider({ children }: { children: ReactNode }) {
     () => resolveStoredToVisual(preference, systemIsDark),
     [preference, systemIsDark]
   );
+
+  useLayoutEffect(() => {
+    const stored = getStoredThemePreference() ?? DEFAULT_THEME_PREFERENCE;
+    queueMicrotask(() => {
+      setPreferenceState(stored);
+    });
+  }, []);
+
 
   useLayoutEffect(() => {
     applyThemeToDom(resolvedTheme);

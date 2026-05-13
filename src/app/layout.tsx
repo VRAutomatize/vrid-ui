@@ -1,7 +1,6 @@
 import { AppProviders } from "@/components/providers/app-providers";
 import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
-import Script from "next/script";
 
 import "./globals.css";
 import { getThemeBootstrapInlineScript } from "@/lib/preferences/theme-bootstrap-script";
@@ -43,9 +42,12 @@ export default function RootLayout({
       className={`${geistSans.variable} light h-full`}
     >
       <body className="flex min-h-full flex-col bg-background antialiased selection:bg-muted">
-        <Script id="vrcloud-theme-bootstrap" strategy="beforeInteractive">
-          {boot}
-        </Script>
+        {/* Inline síncrono: evita usar next/script com filho texto (React 19) para o bootstrap de tema */}
+        <script
+          id="vrcloud-theme-bootstrap"
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: boot }}
+        />
         <AppProviders>{children}</AppProviders>
       </body>
     </html>
