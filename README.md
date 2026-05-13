@@ -1,36 +1,112 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# VR Cloud · Account UI
 
-## Getting Started
+Interface web da **conta VR Cloud** para login, registro, recuperação de acesso e fluxos OAuth em preparação para integração com identidade e autorização públicas (`id.vrcloud.app` · `oauth.vrcloud.app`).
 
-First, run the development server:
+[![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=next.js&logoColor=white)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19-087ea4?logo=react&logoColor=white)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+
+Repositório: [github.com/VRAutomatize/vrid-ui](https://github.com/VRAutomatize/vrid-ui)
+
+---
+
+## Por que existe
+
+Este app concentra a experiência **pré-wire** das credenciais e do consentimento OAuth: validação client-side, redirecionamentos seguros (`return_to`), tema claro/escuro persistente localmente e texto de marca alinhado a **VR Cloud** (sem expor infra interna na superfície).
+
+O envio definitivo aos fluxos browser do motor de identidade é uma etapa seguinte quando o backend e os hosts estiverem fechados com o mesmo contrato operacional.
+
+---
+
+## Stack
+
+| Camada | Tecnologia |
+|--------|-------------|
+| Framework | Next.js 16 (App Router) |
+| UI | React 19, Tailwind CSS 4 |
+| Ícones | Lucide React |
+| E2E | Playwright |
+
+---
+
+## Começar
 
 ```bash
+cp .env.example .env.local
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abre [`http://localhost:3000`](http://localhost:3000); a raiz redireciona para `/login`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Scripts
 
-## Learn More
+| Comando | Descrição |
+|---------|-----------|
+| `npm run dev` | Servidor de desenvolvimento |
+| `npm run build` | Build de produção |
+| `npm run start` | Servidor em modo produção (após `build`) |
+| `npm run lint` | ESLint |
+| `npm run test:e2e` | Playwright (`e2e/`) |
 
-To learn more about Next.js, take a look at the following resources:
+Para E2E, o primeiro arranque sobe um `next dev` na porta **3000** (configuração em `playwright.config.ts`). Se já tiver um dev rodando aí:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+PLAYWRIGHT_SKIP_WEBSERVER=1 npm run test:e2e
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Antes da primeira rodada do Playwright em CI ou ambiente limpo:
 
-## Deploy on Vercel
+```bash
+npx playwright install chromium
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Variáveis de ambiente
+
+Copiar de [`.env.example`](.env.example) para `.env.local`. Todas as chaves públicas começam por `NEXT_PUBLIC_`.
+
+| Variável | Finalidade |
+|----------|-------------|
+| `NEXT_PUBLIC_ACCOUNT_UI_URL` | URL oficial deste Account UI (allowlist / cabeçalhos) |
+| `NEXT_PUBLIC_KRATOS_URL` | Base pública da identidade (referência aos fluxos self-service no UI) |
+| `NEXT_PUBLIC_HYDRA_URL` | Base pública OAuth |
+| `NEXT_PUBLIC_TRUSTED_APP_ORIGINS` | Lista de origens confiáveis para `return_to` (consultar `safe-redirect`) |
+| `NEXT_PUBLIC_GOOGLE_LOGIN_ENABLED` | `true` para ativar o botão «Continuar com Google» quando houver também URL válida |
+| `NEXT_PUBLIC_GOOGLE_LOGIN_URL` | URL inicial do fluxo Google (infra a confirmar antes de usar em produção) |
+
+Nunca colocar segredos de servidor nem chaves administrativas no front-end.
+
+---
+
+## Estrutura (resumo)
+
+```
+src/app/          Rotas App Router (login, registro, recuperação, verificação, OAuth, erro, preferências)
+src/components/   Providers, tema, shell de auth (`AuthShell`, `AuthCard`, inputs, mensagens)
+src/hooks/        Ex.: ciclo stub de submit de credenciais (`useCredentialSubmitPhase`)
+src/lib/          Redirect seguro, integrações públicas declaradas (Kratos/Hydra), cópias e utilitários
+e2e/              Smoke público sobre rotas visíveis
+```
+
+---
+
+## Marca e acessibilidade
+
+- Copy orientada a **VR Cloud**, e-mail neutro na UI principal.
+- `InfoTooltip`: painel em portal para evitar clipping; suporte parcial a hover fino em desktop.
+- Testes rápidos de regressão nas rotas de conta em Playwright (`e2e/auth-smoke.spec.ts`).
+
+---
+
+## Licença e organização
+
+Mantido por **VRAutomatize** · projeto privado até definição de licença pública explícita.
+
+---
+
+*Construído para evoluir até integração browser real mantendo rollout seguro por feature flags.*
